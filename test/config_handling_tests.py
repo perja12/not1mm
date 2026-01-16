@@ -24,7 +24,7 @@ def test_bandmap_corrupt_config_returns_empty_dict(monkeypatch, tmp_path):
 def test_vfo_missing_config_sets_empty_pref(monkeypatch, tmp_path):
     config_path = tmp_path / "not1mm.json"
     monkeypatch.setattr(fsutils, "CONFIG_FILE", config_path)
-    window = vfo.VFO.__new__(vfo.VFO)
+    window = vfo.VfoWindow.__new__(vfo.VfoWindow)
     window.load_pref()
     assert window.pref == {}
 

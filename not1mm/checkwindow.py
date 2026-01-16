@@ -15,6 +15,7 @@ import os
 import queue
 from typing import Optional
 from json import loads
+from json.decoder import JSONDecodeError
 from rapidfuzz.distance import Levenshtein
 
 from PyQt6 import uic
