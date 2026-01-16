@@ -18,6 +18,7 @@ import sqlite3
 from datetime import datetime, timezone
 from decimal import Decimal
 from json import loads
+from json.decoder import JSONDecodeError
 
 from PyQt6 import QtCore, QtGui, QtWidgets, uic, QtNetwork
 from PyQt6.QtGui import QColorConstants, QFont, QColor
@@ -405,8 +406,15 @@ class BandMapWindow(QDockWidget):
     def get_settings(self) -> dict:
         """Get the settings."""
         if os.path.exists(fsutils.CONFIG_FILE):
-            with open(fsutils.CONFIG_FILE, "rt", encoding="utf-8") as file_descriptor:
-                return loads(file_descriptor.read())
+            try:
+                with open(
+                    fsutils.CONFIG_FILE, "rt", encoding="utf-8"
+                ) as file_descriptor:
+                    return loads(file_descriptor.read())
+            except (IOError, JSONDecodeError, TypeError) as exception:
+                logger.critical("Error: %s", exception)
+                return {}
+        return {}
 
     def msg_from_main(self, packet):
         """"""
