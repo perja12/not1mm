@@ -30,7 +30,7 @@ from shutil import copyfile
 import notctyparser
 
 from PyQt6 import QtCore, QtGui, QtWidgets, uic, QtNetwork
-from PyQt6.QtCore import QDir, Qt, QThread, QSettings, QCoreApplication
+from PyQt6.QtCore import QDir, Qt, QThread, QSettings, QCoreApplication, QEvent
 from PyQt6.QtGui import (
     QFontDatabase,
     QColorConstants,
@@ -405,6 +405,16 @@ class MainWindow(QtWidgets.QMainWindow):
         self.other_4.returnPressed.connect(self.check_esm_with_enter)
         self.other_4.textEdited.connect(self.other_4_changed)
         self.other_4.cursorPositionChanged.connect(self.check_esm)
+        for widget in (
+            self.callsign,
+            self.sent,
+            self.receive,
+            self.other_1,
+            self.other_2,
+            self.other_3,
+            self.other_4,
+        ):
+            widget.installEventFilter(self)
 
         self.sent.setText("59")
         self.receive.setText("59")
@@ -4319,6 +4329,29 @@ class MainWindow(QtWidgets.QMainWindow):
                     next_tab.setFocus()
                     next_tab.deselect()
                     next_tab.end(False)
+
+    def eventFilter(self, obj, event) -> bool:
+        """Handle tab navigation within contest inputs."""
+        if event.type() == QEvent.Type.KeyPress and event.key() in (
+            Qt.Key.Key_Tab,
+            Qt.Key.Key_Backtab,
+        ):
+            if hasattr(self, "tab_next") and hasattr(self, "tab_prev"):
+                if event.key() == Qt.Key.Key_Backtab:
+                    prev_tab = self.tab_prev.get(obj)
+                    if prev_tab is not None:
+                        prev_tab.setFocus()
+                        prev_tab.deselect()
+                        prev_tab.end(False)
+                        return True
+                else:
+                    next_tab = self.tab_next.get(obj)
+                    if next_tab is not None:
+                        next_tab.setFocus()
+                        next_tab.deselect()
+                        next_tab.end(False)
+                        return True
+        return super().eventFilter(obj, event)
 
     def callsign_changed(self) -> None:
         """
