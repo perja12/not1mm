@@ -366,19 +366,26 @@ def cabrillo(self, file_encoding):
                 file_encoding,
             )
             output_cabrillo_line(
-                f"CREATED-BY: Not1MM v{__version__} - NRRL Fylkestest plugin v{__plugin_version__}",
-                "\r\n",
-                file_descriptor,
-                file_encoding,
-            )
-            output_cabrillo_line(
-                f"CONTEST: {cabrillo_name}",
+                f"LOCATION: {self.station.get('ARRLSection', '')}",
                 "\r\n",
                 file_descriptor,
                 file_encoding,
             )
             output_cabrillo_line(
                 f"CALLSIGN: {self.station.get('Call','')}",
+                "\r\n",
+                file_descriptor,
+                file_encoding,
+            )
+            if self.station.get("Club", ""):
+                output_cabrillo_line(
+                    f"CLUB: {self.station.get('Club', '').upper()}",
+                    "\r\n",
+                    file_descriptor,
+                    file_encoding,
+                )
+            output_cabrillo_line(
+                f"CONTEST: {cabrillo_name}",
                 "\r\n",
                 file_descriptor,
                 file_encoding,
@@ -413,6 +420,13 @@ def cabrillo(self, file_encoding):
                 file_descriptor,
                 file_encoding,
             )
+            if self.contest_settings.get("StationCategory", ""):
+                output_cabrillo_line(
+                    f"CATEGORY-STATION: {self.contest_settings.get('StationCategory','')}",
+                    "\r\n",
+                    file_descriptor,
+                    file_encoding,
+                )
             output_cabrillo_line(
                 f"CATEGORY-TRANSMITTER: {self.contest_settings.get('TransmitterCategory','')}",
                 "\r\n",
@@ -475,8 +489,28 @@ def cabrillo(self, file_encoding):
                 file_descriptor,
                 file_encoding,
             )
+            if self.station.get("GridSquare", ""):
+                output_cabrillo_line(
+                    f"GRID-LOCATOR: {self.station.get('GridSquare','')}",
+                    "\r\n",
+                    file_descriptor,
+                    file_encoding,
+                )
             output_cabrillo_line(
                 f"EMAIL: {self.station.get('Email', '')}",
+                "\r\n",
+                file_descriptor,
+                file_encoding,
+            )
+            if self.contest_settings.get("Soapbox", ""):
+                output_cabrillo_line(
+                    f"SOAPBOX: {self.contest_settings.get('Soapbox', '')}",
+                    "\r\n",
+                    file_descriptor,
+                    file_encoding,
+                )
+            output_cabrillo_line(
+                f"CREATED-BY: Not1MM v{__version__} - NRRL Fylkestest plugin v{__plugin_version__}",
                 "\r\n",
                 file_descriptor,
                 file_encoding,
