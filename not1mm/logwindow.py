@@ -15,6 +15,7 @@ import logging
 import os
 import queue
 from json import loads
+from json.decoder import JSONDecodeError
 
 import math
 from PyQt6 import QtCore, QtGui, QtWidgets, uic
@@ -250,7 +251,8 @@ class LogWindow(QDockWidget):
             else:
                 self.pref["current_database"] = "ham.db"
 
-        except IOError as exception:
+        except (IOError, JSONDecodeError, TypeError) as exception:
+            self.pref = {}
             logger.critical("Error: %s", exception)
 
         try:

@@ -133,7 +133,8 @@ class CheckWindow(QDockWidget):
             else:
                 self.pref["current_database"] = "ham.db"
 
-        except IOError as exception:
+        except (IOError, JSONDecodeError, TypeError) as exception:
+            self.pref = {}
             logger.critical("Error: %s", exception)
 
     def clear_lists(self) -> None:

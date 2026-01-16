@@ -153,7 +153,8 @@ class DXCCWindow(QDockWidget):
             else:
                 self.pref["current_database"] = "ham.db"
 
-        except IOError as exception:
+        except (IOError, JSONDecodeError, TypeError) as exception:
+            self.pref = {}
             logger.critical("Error: %s", exception)
 
     def load_new_db(self) -> None:
