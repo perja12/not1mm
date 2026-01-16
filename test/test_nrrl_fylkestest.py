@@ -20,6 +20,13 @@ def test_validate_exchange_parts():
     assert nrrl_fylkestest.validate_exchange_parts("OSL", "AA") is False
 
 
+def test_validate_code_and_letter():
+    assert nrrl_fylkestest.is_valid_county_code("OSL") is True
+    assert nrrl_fylkestest.is_valid_county_code("RGVC") is False
+    assert nrrl_fylkestest.is_valid_county_letter("A") is True
+    assert nrrl_fylkestest.is_valid_county_letter("G") is False
+
+
 def test_build_sent_exchange_prefers_previous():
     assert (
         nrrl_fylkestest.build_sent_exchange("ROG", "OSL", "A") == "ROG A"

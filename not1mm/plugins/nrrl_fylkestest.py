@@ -95,6 +95,7 @@ def _load_county_codes() -> dict[str, str]:
 
 
 COUNTY_MAP = _load_county_codes()
+COUNTY_LETTERS = set(COUNTY_MAP.values())
 
 
 def parse_exchange(exchange: str) -> tuple[str, str]:
@@ -122,9 +123,21 @@ def validate_exchange_parts(county: str, letter: str) -> bool:
         return False
     if county not in COUNTY_MAP:
         return False
-    if letter not in COUNTY_MAP.values():
+    if letter not in COUNTY_LETTERS:
         return False
     return True
+
+
+def is_valid_county_code(county: str) -> bool:
+    """Return True if county code is valid."""
+    county = county.strip().upper()
+    return bool(COUNTY_RE.match(county) and county in COUNTY_MAP)
+
+
+def is_valid_county_letter(letter: str) -> bool:
+    """Return True if county letter is valid."""
+    letter = letter.strip().upper()
+    return bool(LETTER_RE.match(letter) and letter in COUNTY_LETTERS)
 
 
 def extract_county_abbrev(exchange: str) -> str:
@@ -200,6 +213,8 @@ def init_contest(self):
     self.setTabOrder(self.callsign, self.other_2)
     self.setTabOrder(self.other_2, self.other_4)
     self.setTabOrder(self.other_4, self.callsign)
+    for field in (self.other_1, self.other_2, self.other_3, self.other_4):
+        field.textChanged.connect(lambda _text=None: validate_fields(self))
 
 
 def interface(self):
@@ -220,6 +235,10 @@ def interface(self):
     self.field5.setAccessibleName("Sent county letter")
     self.exch_label2.setText("Rcvd Bokstav")
     self.field6.setAccessibleName("Received county letter")
+    self.other_1.setMaxLength(3)
+    self.other_2.setMaxLength(3)
+    self.other_3.setMaxLength(1)
+    self.other_4.setMaxLength(1)
 
 
 def reset_label(self):
@@ -358,6 +377,36 @@ def prefill(self):
         self.other_1.setText(county)
     if not self.other_3.text():
         self.other_3.setText(letter)
+    validate_fields(self)
+
+
+def _apply_field_state(field, is_valid: bool) -> None:
+    """Apply validation style to input fields."""
+    if is_valid:
+        field.setStyleSheet("text-transform: uppercase;")
+    else:
+        field.setStyleSheet("text-transform: uppercase; border: 2px solid #c00;")
+
+
+def validate_fields(self) -> None:
+    """Validate county and letter fields and mark invalid ones."""
+    sent_county = self.other_1.text()
+    sent_letter = self.other_3.text()
+    rcv_county = self.other_2.text()
+    rcv_letter = self.other_4.text()
+
+    _apply_field_state(
+        self.other_1, True if not sent_county else is_valid_county_code(sent_county)
+    )
+    _apply_field_state(
+        self.other_3, True if not sent_letter else is_valid_county_letter(sent_letter)
+    )
+    _apply_field_state(
+        self.other_2, True if not rcv_county else is_valid_county_code(rcv_county)
+    )
+    _apply_field_state(
+        self.other_4, True if not rcv_letter else is_valid_county_letter(rcv_letter)
+    )
 
 
 def points(self):
