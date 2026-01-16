@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 __plugin_version__ = "0.1"
 
-EXCHANGE_HINT = "OSL A"
+EXCHANGE_HINT = "Own county + letter (OSL A)"
 
 name = "NRRL Fylkestest"
 contest_id = "NRRLFYLKE"

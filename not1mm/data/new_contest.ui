@@ -145,7 +145,7 @@
    <item row="12" column="0" rowspan="2">
     <widget class="QLabel" name="label_12">
      <property name="text">
-      <string>Sent Exchange</string>
+      <string>Own Fylke + Bokstav</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
