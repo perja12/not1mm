@@ -14,6 +14,7 @@ import datetime
 import logging
 import os
 from json import loads
+from json.decoder import JSONDecodeError
 
 import requests
 from requests.auth import HTTPBasicAuth
@@ -79,5 +80,12 @@ class RTCService(QObject):
     def get_settings(self) -> dict:
         """Get the settings."""
         if os.path.exists(fsutils.CONFIG_FILE):
-            with open(fsutils.CONFIG_FILE, "rt", encoding="utf-8") as file_descriptor:
-                return loads(file_descriptor.read())
+            try:
+                with open(
+                    fsutils.CONFIG_FILE, "rt", encoding="utf-8"
+                ) as file_descriptor:
+                    return loads(file_descriptor.read())
+            except (IOError, JSONDecodeError, TypeError) as exception:
+                logger.critical("Error: %s", exception)
+                return {}
+        return {}
