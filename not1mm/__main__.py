@@ -2008,8 +2008,15 @@ class MainWindow(QtWidgets.QMainWindow):
         None
         """
 
-        index = target.findText(source)
-        target.setCurrentIndex(index)
+        if not source:
+            return
+        index = -1
+        for i in range(target.count()):
+            if target.itemText(i).lower() == source.lower():
+                index = i
+                break
+        if index >= 0:
+            target.setCurrentIndex(index)
 
     def edit_contest(self) -> None:
         """
@@ -2090,9 +2097,11 @@ class MainWindow(QtWidgets.QMainWindow):
         None
         """
         contest = {}
-        contest["ContestName"] = (
-            self.contest_dialog.contest.currentText().lower().replace(" ", "_")
-        )
+        contest_name = self.contest_dialog.contest.currentText().strip()
+        if not contest_name:
+            self.show_message_box("Please select a contest.")
+            return
+        contest["ContestName"] = contest_name.lower().replace(" ", "_")
         contest["StartDate"] = self.contest_dialog.dateTimeEdit.dateTime().toString(
             "yyyy-MM-dd hh:mm:ss"
         )
@@ -3376,9 +3385,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         next_number = self.database.get_next_contest_nr()
         contest = {}
-        contest["ContestName"] = (
-            self.contest_dialog.contest.currentText().lower().replace(" ", "_")
-        )
+        contest_name = self.contest_dialog.contest.currentText().strip()
+        if not contest_name:
+            self.show_message_box("Please select a contest.")
+            return
+        contest["ContestName"] = contest_name.lower().replace(" ", "_")
         contest["StartDate"] = self.contest_dialog.dateTimeEdit.dateTime().toString(
             "yyyy-MM-dd hh:mm:ss"
         )
