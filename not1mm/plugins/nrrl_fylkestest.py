@@ -196,7 +196,10 @@ def init_contest(self):
     set_tab_next(self)
     set_tab_prev(self)
     interface(self)
-    self.next_field = self.other_4
+    self.next_field = self.other_2
+    self.setTabOrder(self.callsign, self.other_2)
+    self.setTabOrder(self.other_2, self.other_4)
+    self.setTabOrder(self.other_4, self.callsign)
 
 
 def interface(self):
@@ -226,7 +229,7 @@ def reset_label(self):
 def set_tab_next(self):
     """Set TAB Advances"""
     self.tab_next = {
-        self.callsign: self.sent,
+        self.callsign: self.other_2,
         self.sent: self.receive,
         self.receive: self.other_1,
         self.other_1: self.other_3,
