@@ -15,12 +15,18 @@ class NewContest(QtWidgets.QDialog):
     def store(self):
         """dialog magic"""
 
-    def add_exchange_hint(self):
+    def add_exchange_hint(self, contest_text: str = ""):
         """add hint"""
         self.soapbox.setPlaceholderText("")
         self.exchange.setPlaceholderText("")
-        contest_name = self.contest.currentText().lower().replace(" ", "_")
-        temp = importlib.import_module(f"not1mm.plugins.{contest_name}")
+        contest_name = contest_text or self.contest.currentText()
+        contest_name = contest_name.lower().replace(" ", "_").strip()
+        if not contest_name:
+            return
+        try:
+            temp = importlib.import_module(f"not1mm.plugins.{contest_name}")
+        except ModuleNotFoundError:
+            return
         if hasattr(temp, "EXCHANGE_HINT"):
             self.exchange.setPlaceholderText(temp.EXCHANGE_HINT)
         else:
