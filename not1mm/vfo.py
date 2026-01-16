@@ -17,6 +17,7 @@ import datetime
 import logging
 import os
 from json import loads
+from json.decoder import JSONDecodeError
 import sys
 
 import serial
@@ -71,10 +72,13 @@ class VfoWindow(QDockWidget):
                 with open(
                     fsutils.CONFIG_FILE, "rt", encoding="utf-8"
                 ) as file_descriptor:
-                    self.pref: dict = loads(file_descriptor.read())
+                    self.pref = loads(file_descriptor.read())
                     logger.info("%s", self.pref)
+            else:
+                self.pref = {}
 
-        except IOError as exception:
+        except (IOError, JSONDecodeError, TypeError) as exception:
+            self.pref = {}
             logger.critical("Error: %s", exception)
 
         if self.pref.get("useflrig", False):
