@@ -215,6 +215,7 @@ def init_contest(self):
     self.setTabOrder(self.other_4, self.callsign)
     for field in (self.other_1, self.other_2, self.other_3, self.other_4):
         field.textChanged.connect(lambda _text=None: validate_fields(self))
+    _warn_if_start_outside_window(self)
 
 
 def interface(self):
@@ -310,6 +311,8 @@ def set_contact_vars(self):
     rcv_letter = self.other_4.text().upper().strip()
     sent_exchange = f"{sent_county} {sent_letter}".strip()
     rcv_exchange = f"{rcv_county} {rcv_letter}".strip()
+    _warn_if_invalid_exchange(self, sent_county, sent_letter, rcv_county, rcv_letter)
+    _warn_if_outside_window(self)
 
     self.contact["SNT"] = self.sent.text()
     self.contact["RCV"] = self.receive.text()
@@ -407,6 +410,59 @@ def validate_fields(self) -> None:
     _apply_field_state(
         self.other_4, True if not rcv_letter else is_valid_county_letter(rcv_letter)
     )
+
+
+def _warn_if_start_outside_window(self) -> None:
+    """Warn if Start UTC doesn't align with contest periods."""
+    start_time = _start_date(self)
+    if start_time is None:
+        return
+    if start_time.hour != 7 or start_time.minute != 0:
+        if not getattr(self, "_nrrl_start_warned", False):
+            self.show_message_box(
+                "NRRL Fylkestest: Start UTC should be Saturday 07:00 UTC for correct periods.",
+                blocking=False,
+            )
+            self._nrrl_start_warned = True
+
+
+def _warn_if_outside_window(self) -> None:
+    """Warn if a QSO is logged outside contest periods."""
+    start_time = _start_date(self)
+    if start_time is None:
+        return
+    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    if period_index(now, start_time) is None:
+        self.show_message_box(
+            "NRRL Fylkestest: QSO time is outside contest periods.",
+            blocking=False,
+        )
+
+
+def _warn_if_invalid_exchange(
+    self, sent_county: str, sent_letter: str, rcv_county: str, rcv_letter: str
+) -> None:
+    """Warn when county codes/letters are invalid."""
+    if sent_county and not is_valid_county_code(sent_county):
+        self.show_message_box(
+            f"NRRL Fylkestest: invalid sent county code '{sent_county}'.",
+            blocking=False,
+        )
+    if sent_letter and not is_valid_county_letter(sent_letter):
+        self.show_message_box(
+            f"NRRL Fylkestest: invalid sent county letter '{sent_letter}'.",
+            blocking=False,
+        )
+    if rcv_county and not is_valid_county_code(rcv_county):
+        self.show_message_box(
+            f"NRRL Fylkestest: invalid received county code '{rcv_county}'.",
+            blocking=False,
+        )
+    if rcv_letter and not is_valid_county_letter(rcv_letter):
+        self.show_message_box(
+            f"NRRL Fylkestest: invalid received county letter '{rcv_letter}'.",
+            blocking=False,
+        )
 
 
 def points(self):
