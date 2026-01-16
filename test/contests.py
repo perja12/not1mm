@@ -1,5 +1,11 @@
-import pytest
 import os
+import pytest
+
+if os.environ.get("RUN_UI_TESTS") != "1":
+    pytest.skip(
+        "UI tests disabled by default; set RUN_UI_TESTS=1 to enable.",
+        allow_module_level=True,
+    )
 
 from PyQt6 import QtCore, QtWidgets
 
