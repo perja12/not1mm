@@ -2,6 +2,7 @@
 
 # pylint: disable=invalid-name, unused-argument, unused-variable, c-extension-no-member, unused-import
 
+import csv
 import datetime
 import logging
 import re
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from not1mm.lib.plugin_common import gen_adif, imp_adif, get_points
 from not1mm.lib.version import __version__
+import not1mm.fsutils as fsutils
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +35,7 @@ columns = [
     "PTS",
 ]
 
-advance_on_space = [True, True, True, True, True]
+advance_on_space = [True, True, True, True, True, True, True]
 
 # 5 Contest specific dupe check (period based).
 dupe_type = 5
@@ -63,6 +65,38 @@ COUNTY_RE = re.compile(r"^[A-Z]{3}$")
 LETTER_RE = re.compile(r"^[A-Z]$")
 
 
+def _load_county_codes() -> dict[str, str]:
+    """Load county codes from CSV file when available."""
+    candidates = [
+        Path(__file__).resolve().parents[2] / "nrrl_fylkestest_codes.csv",
+        fsutils.APP_DATA_PATH / "nrrl_fylkestest_codes.csv",
+    ]
+    for candidate in candidates:
+        if not candidate.exists():
+            continue
+        try:
+            with open(candidate, "rt", encoding="utf-8") as handle:
+                reader = csv.reader(handle, delimiter=";")
+                mapping: dict[str, str] = {}
+                for row in reader:
+                    if not row or row[0].startswith("#"):
+                        continue
+                    if len(row) < 3:
+                        continue
+                    _county_name, letter, abbrev = row[0], row[1], row[2]
+                    if not abbrev or not letter:
+                        continue
+                    mapping[abbrev.strip().upper()] = letter.strip().upper()
+                if mapping:
+                    return mapping
+        except (OSError, UnicodeDecodeError):
+            logger.warning("Failed to read county codes from %s", candidate)
+    return COUNTY_CODES
+
+
+COUNTY_MAP = _load_county_codes()
+
+
 def parse_exchange(exchange: str) -> tuple[str, str]:
     """Return (county_abbrev, county_letter) for a valid exchange."""
     parts = str(exchange).strip().upper().split()
@@ -73,13 +107,30 @@ def parse_exchange(exchange: str) -> tuple[str, str]:
         return "", ""
     if not LETTER_RE.match(letter):
         return "", ""
+    if county not in COUNTY_MAP:
+        return "", ""
     return county, letter
+
+
+def validate_exchange_parts(county: str, letter: str) -> bool:
+    """Return True if county and letter are valid."""
+    county = county.strip().upper()
+    letter = letter.strip().upper()
+    if not COUNTY_RE.match(county):
+        return False
+    if not LETTER_RE.match(letter):
+        return False
+    if county not in COUNTY_MAP:
+        return False
+    if letter not in COUNTY_MAP.values():
+        return False
+    return True
 
 
 def extract_county_abbrev(exchange: str) -> str:
     """Extract county abbreviation from an exchange string."""
     county, _ = parse_exchange(exchange)
-    if county and county in COUNTY_CODES:
+    if county and county in COUNTY_MAP:
         return county
     return ""
 
@@ -145,7 +196,7 @@ def init_contest(self):
     set_tab_next(self)
     set_tab_prev(self)
     interface(self)
-    self.next_field = self.other_2
+    self.next_field = self.other_4
 
 
 def interface(self):
@@ -154,12 +205,18 @@ def interface(self):
     self.field2.show()
     self.field3.show()
     self.field4.show()
+    self.field5.show()
+    self.field6.show()
     self.snt_label.setText("SNT")
     self.field1.setAccessibleName("RST Sent")
     self.other_label.setText("Sent Fylke")
-    self.field3.setAccessibleName("Sent county exchange")
+    self.field3.setAccessibleName("Sent county code")
     self.exch_label.setText("Rcvd Fylke")
-    self.field4.setAccessibleName("Received county exchange")
+    self.field4.setAccessibleName("Received county code")
+    self.other_label2.setText("Sent Bokstav")
+    self.field5.setAccessibleName("Sent county letter")
+    self.exch_label2.setText("Rcvd Bokstav")
+    self.field6.setAccessibleName("Received county letter")
 
 
 def reset_label(self):
@@ -172,19 +229,23 @@ def set_tab_next(self):
         self.callsign: self.sent,
         self.sent: self.receive,
         self.receive: self.other_1,
-        self.other_1: self.other_2,
-        self.other_2: self.callsign,
+        self.other_1: self.other_3,
+        self.other_3: self.other_2,
+        self.other_2: self.other_4,
+        self.other_4: self.callsign,
     }
 
 
 def set_tab_prev(self):
     """Set TAB Advances"""
     self.tab_prev = {
-        self.callsign: self.other_2,
+        self.callsign: self.other_4,
         self.sent: self.callsign,
         self.receive: self.sent,
         self.other_1: self.receive,
-        self.other_2: self.other_1,
+        self.other_3: self.other_1,
+        self.other_2: self.other_3,
+        self.other_4: self.other_2,
     }
 
 
@@ -221,8 +282,12 @@ def specific_contest_check_dupe(self, call):
 
 def set_contact_vars(self):
     """Contest Specific"""
-    sent_exchange = self.other_1.text().upper().strip()
-    rcv_exchange = self.other_2.text().upper().strip()
+    sent_county = self.other_1.text().upper().strip()
+    sent_letter = self.other_3.text().upper().strip()
+    rcv_county = self.other_2.text().upper().strip()
+    rcv_letter = self.other_4.text().upper().strip()
+    sent_exchange = f"{sent_county} {sent_letter}".strip()
+    rcv_exchange = f"{rcv_county} {rcv_letter}".strip()
 
     self.contact["SNT"] = self.sent.text()
     self.contact["RCV"] = self.receive.text()
@@ -285,8 +350,11 @@ def prefill(self):
     )
     previous_county = _last_received_county(self)
     exchange = build_sent_exchange(previous_county, own_county, own_letter)
+    county, letter = parse_exchange(exchange)
     if not self.other_1.text():
-        self.other_1.setText(exchange)
+        self.other_1.setText(county)
+    if not self.other_3.text():
+        self.other_3.setText(letter)
 
 
 def points(self):

@@ -276,6 +276,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.rcv_label.setFont(QFont(self.fontfamily, def_font_size))
             self.other_label.setFont(QFont(self.fontfamily, def_font_size))
             self.exch_label.setFont(QFont(self.fontfamily, def_font_size))
+            self.other_label2.setFont(QFont(self.fontfamily, def_font_size))
+            self.exch_label2.setFont(QFont(self.fontfamily, def_font_size))
             self.heading_distance.setFont(QFont(self.fontfamily, def_font_size))
             self.history_info.setFont(QFont(self.fontfamily, def_font_size))
             self.dx_entity.setFont(QFont(self.fontfamily, def_font_size))
@@ -287,6 +289,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.receive.setFont(QFont(self.fontfamily, 20))
             self.other_1.setFont(QFont(self.fontfamily, 20))
             self.other_2.setFont(QFont(self.fontfamily, 20))
+            self.other_3.setFont(QFont(self.fontfamily, 20))
+            self.other_4.setFont(QFont(self.fontfamily, 20))
             self.dupe_indicator.setFont(QFont(self.fontfamily, 20))
 
         self.history_info.hide()
@@ -305,7 +309,11 @@ class MainWindow(QtWidgets.QMainWindow):
             self.receive: "receive",
             self.other_1: "other_1",
             self.other_2: "other_2",
+            self.other_3: "other_3",
+            self.other_4: "other_4",
         }
+        self.field5.hide()
+        self.field6.hide()
         self.cw_entry.hide()
         self.leftdot.hide()
         self.cwprogressBar.hide()
@@ -391,6 +399,12 @@ class MainWindow(QtWidgets.QMainWindow):
         self.other_2.returnPressed.connect(self.check_esm_with_enter)
         self.other_2.textEdited.connect(self.other_2_changed)
         self.other_2.cursorPositionChanged.connect(self.check_esm)
+        self.other_3.returnPressed.connect(self.check_esm_with_enter)
+        self.other_3.textEdited.connect(self.other_3_changed)
+        self.other_3.cursorPositionChanged.connect(self.check_esm)
+        self.other_4.returnPressed.connect(self.check_esm_with_enter)
+        self.other_4.textEdited.connect(self.other_4_changed)
+        self.other_4.cursorPositionChanged.connect(self.check_esm)
 
         self.sent.setText("59")
         self.receive.setText("59")
@@ -1518,6 +1532,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.receive.setPalette(darkPalette)
             self.other_1.setPalette(darkPalette)
             self.other_2.setPalette(darkPalette)
+            self.other_3.setPalette(darkPalette)
+            self.other_4.setPalette(darkPalette)
             self.cw_entry.setPalette(darkPalette)
         else:
             palette = self.style().standardPalette()
@@ -1533,6 +1549,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.receive.setPalette(palette)
             self.other_1.setPalette(palette)
             self.other_2.setPalette(palette)
+            self.other_3.setPalette(palette)
+            self.other_4.setPalette(palette)
             self.cw_entry.setPalette(palette)
             self.text_color = QColorConstants.Black
 
@@ -2111,6 +2129,10 @@ class MainWindow(QtWidgets.QMainWindow):
                         """Reset these in case a contest disabled them"""
                         self.other_1.setStyleSheet("text-transform: uppercase;")
                         self.other_2.setStyleSheet("text-transform: uppercase;")
+                        self.other_3.setStyleSheet("text-transform: uppercase;")
+                        self.other_4.setStyleSheet("text-transform: uppercase;")
+                        self.field5.hide()
+                        self.field6.hide()
                         """Reset this too, in case user set it"""
                         self.RoverLocation = ""
                         """Inform check window in case this is a change of contest"""
@@ -2905,6 +2927,32 @@ class MainWindow(QtWidgets.QMainWindow):
                     next_tab.deselect()
                     next_tab.end(False)
                 return
+            if self.other_3.hasFocus():
+                logger.debug("From other_3")
+                if modifier == Qt.KeyboardModifier.ShiftModifier:
+                    prev_tab = self.tab_prev.get(self.other_3)
+                    prev_tab.setFocus()
+                    prev_tab.deselect()
+                    prev_tab.end(False)
+                else:
+                    next_tab = self.tab_next.get(self.other_3)
+                    next_tab.setFocus()
+                    next_tab.deselect()
+                    next_tab.end(False)
+                return
+            if self.other_4.hasFocus():
+                logger.debug("From other_4")
+                if modifier == Qt.KeyboardModifier.ShiftModifier:
+                    prev_tab = self.tab_prev.get(self.other_4)
+                    prev_tab.setFocus()
+                    prev_tab.deselect()
+                    prev_tab.end(False)
+                else:
+                    next_tab = self.tab_next.get(self.other_4)
+                    next_tab.setFocus()
+                    next_tab.deselect()
+                    next_tab.end(False)
+                return
             if self.callsign.hasFocus():
                 logger.debug("From callsign")
                 self.check_callsign(self.callsign.text())
@@ -3089,6 +3137,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.callsign.clear()
         self.other_1.clear()
         self.other_2.clear()
+        self.other_3.clear()
+        self.other_4.clear()
         self.callsign.setFocus()
         cmd = {}
         cmd["cmd"] = "CALLCHANGED"
@@ -3549,6 +3599,8 @@ class MainWindow(QtWidgets.QMainWindow):
         macro = macro.replace("{HISCALL}", self.callsign.text())
         macro = macro.replace("{OTHER1}", self.other_1.text())
         macro = macro.replace("{OTHER2}", self.other_2.text())
+        macro = macro.replace("{OTHER3}", self.other_3.text())
+        macro = macro.replace("{OTHER4}", self.other_4.text())
         if self.radio_state.get("mode") == "CW":
             macro = macro.replace("{SNT}", self.sent.text().replace("9", "n"))
         else:
@@ -4211,6 +4263,62 @@ class MainWindow(QtWidgets.QMainWindow):
                         next_tab.setFocus()
                         next_tab.deselect()
                         next_tab.end(False)
+
+    def other_3_changed(self) -> None:
+        """
+        Text in other_3 has changed.
+        Strip out any spaces and set the text.
+
+        Parameters
+        ----------
+        None
+
+        Returns
+        -------
+        None
+        """
+
+        if self.contest and hasattr(self.contest, "advance_on_space"):
+            if len(self.contest.advance_on_space) > 5 and self.contest.advance_on_space[
+                5
+            ]:
+                text = self.other_3.text()
+                text = text.upper()
+                stripped_text = text.strip().replace(" ", "")
+                self.other_3.setText(stripped_text)
+                if " " in text:
+                    next_tab = self.tab_next.get(self.other_3)
+                    next_tab.setFocus()
+                    next_tab.deselect()
+                    next_tab.end(False)
+
+    def other_4_changed(self) -> None:
+        """
+        Text in other_4 has changed.
+        Strip out any spaces and set the text.
+
+        Parameters
+        ----------
+        None
+
+        Returns
+        -------
+        None
+        """
+
+        if self.contest and hasattr(self.contest, "advance_on_space"):
+            if len(self.contest.advance_on_space) > 6 and self.contest.advance_on_space[
+                6
+            ]:
+                text = self.other_4.text()
+                text = text.upper()
+                stripped_text = text.strip().replace(" ", "")
+                self.other_4.setText(stripped_text)
+                if " " in text:
+                    next_tab = self.tab_next.get(self.other_4)
+                    next_tab.setFocus()
+                    next_tab.deselect()
+                    next_tab.end(False)
 
     def callsign_changed(self) -> None:
         """

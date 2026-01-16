@@ -7,9 +7,11 @@ Setup
 - Sent Exchange: enter your own county abbreviation and county letter, e.g. `OSL A`.
 
 Exchange behavior
-- On the first QSO, your sent exchange uses your own county (from Sent Exchange).
-- After that, your sent exchange uses the last received county abbreviation plus your own county letter.
-- Received exchange is always the other station's county abbreviation plus their county letter.
+- Sent fields: county code (3 letters) and county letter (1 letter).
+- Received fields: county code (3 letters) and county letter (1 letter).
+- On the first QSO, the sent county code uses your own county (from Sent Exchange).
+- After that, the sent county code uses the last received county abbreviation.
+- The sent county letter stays your own letter from Sent Exchange.
 
 Scoring/multipliers
 - 2 points per non-dupe QSO.

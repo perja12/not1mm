@@ -14,6 +14,12 @@ def test_parse_exchange_invalid():
     assert nrrl_fylkestest.parse_exchange("OSL AA") == ("", "")
 
 
+def test_validate_exchange_parts():
+    assert nrrl_fylkestest.validate_exchange_parts("OSL", "A") is True
+    assert nrrl_fylkestest.validate_exchange_parts("XXX", "A") is False
+    assert nrrl_fylkestest.validate_exchange_parts("OSL", "AA") is False
+
+
 def test_build_sent_exchange_prefers_previous():
     assert (
         nrrl_fylkestest.build_sent_exchange("ROG", "OSL", "A") == "ROG A"
