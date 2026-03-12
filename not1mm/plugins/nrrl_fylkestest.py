@@ -148,6 +148,14 @@ def extract_county_abbrev(exchange: str) -> str:
     return ""
 
 
+def extract_county_letter(exchange: str) -> str:
+    """Extract county letter from an exchange string."""
+    county, letter = parse_exchange(exchange)
+    if county and letter and letter in COUNTY_LETTERS:
+        return letter
+    return ""
+
+
 def build_sent_exchange(
     previous_county: str, own_county: str, own_letter: str
 ) -> str:
@@ -181,9 +189,9 @@ def period_index(
 
 
 def calculate_mults_from_contacts(
-    contacts: list[dict], start_time: datetime.datetime, own_county: str
+    contacts: list[dict], start_time: datetime.datetime, own_letter: str
 ) -> int:
-    """Count multipliers by period and band, excluding own county."""
+    """Count multipliers by period and band, excluding own county letter."""
     seen: set[tuple[int, str, str]] = set()
     for contact in contacts:
         ts = contact.get("TS", "")
@@ -197,10 +205,10 @@ def calculate_mults_from_contacts(
         idx = period_index(ts_value, start_time)
         if idx is None:
             continue
-        county = extract_county_abbrev(contact.get("NR", ""))
-        if not county or county == own_county:
+        letter = extract_county_letter(contact.get("NR", ""))
+        if not letter or letter == own_letter:
             continue
-        seen.add((idx, band, county))
+        seen.add((idx, band, letter))
     return len(seen)
 
 
@@ -319,11 +327,10 @@ def set_contact_vars(self):
     self.contact["SentNr"] = sent_exchange
     self.contact["NR"] = rcv_exchange
 
-    own_county, _own_letter = parse_exchange(
+    _own_county, own_letter = parse_exchange(
         self.contest_settings.get("SentExchange", "")
     )
-    rcv_county = extract_county_abbrev(rcv_exchange)
-    if not rcv_county or rcv_county == own_county:
+    if not rcv_letter or rcv_letter == own_letter:
         self.contact["IsMultiplier1"] = 0
         return
 
@@ -343,7 +350,7 @@ def set_contact_vars(self):
                 f"where ContestNR = {self.pref.get('contest', '1')} "
                 f"and Band = '{band}' "
                 f"and TS >= '{period_start_str}' and TS <= '{period_end_str}' "
-                f"and NR like '{rcv_county} %';"
+                f"and NR like '% {rcv_letter}';"
             )
             result = self.database.exec_sql(query)
             count = int(result.get("county_count", 0)) if result else 0
@@ -477,11 +484,13 @@ def show_mults(self):
     start_time = _start_date(self)
     if start_time is None:
         return 0
-    own_county, _ = parse_exchange(self.contest_settings.get("SentExchange", ""))
+    _own_county, own_letter = parse_exchange(
+        self.contest_settings.get("SentExchange", "")
+    )
     contacts = self.database.fetch_all_contacts_asc()
     if not contacts:
         return 0
-    return calculate_mults_from_contacts(contacts, start_time, own_county)
+    return calculate_mults_from_contacts(contacts, start_time, own_letter)
 
 
 def show_qso(self):

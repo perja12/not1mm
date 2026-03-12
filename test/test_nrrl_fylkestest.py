@@ -57,6 +57,6 @@ def test_calculate_mults_from_contacts():
         {"TS": "2026-01-17 07:25:00", "Band": "80m", "NR": "BAD Z"},
     ]
     assert (
-        nrrl_fylkestest.calculate_mults_from_contacts(contacts, start, "OSL")
+        nrrl_fylkestest.calculate_mults_from_contacts(contacts, start, "A")
         == 3
     )

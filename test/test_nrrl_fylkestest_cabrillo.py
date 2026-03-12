@@ -44,8 +44,10 @@ class DummyApp:
             "StationCategory": "FIXED",
             "TransmitterCategory": "ONE",
             "Soapbox": "KLASSE D",
+            "SentExchange": "BUS K",
+            "StartDate": "2025-01-18 07:00:00",
         }
-        self.database = DummyDatabase(contacts, points=13020)
+        self.database = DummyDatabase(contacts, points=28)
 
     def show_message_box(self, _message):
         return
@@ -85,6 +87,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:01:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "BUS K",
@@ -96,6 +99,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:02:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "AKE K",
@@ -107,6 +111,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:05:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "BUS K",
@@ -118,6 +123,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:08:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "NOR K",
@@ -129,6 +135,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:09:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "NOR K",
@@ -140,6 +147,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:11:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRM K",
@@ -151,6 +159,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:16:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "VED K",
@@ -162,6 +171,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-18 07:17:00",
             "Mode": "CW",
             "Freq": 3526.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "AKE K",
@@ -173,6 +183,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 13:22:00",
             "Mode": "CW",
             "Freq": 7025.0,
+            "Band": "40m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRO K",
@@ -184,6 +195,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 13:25:00",
             "Mode": "CW",
             "Freq": 7025.0,
+            "Band": "40m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "OSL K",
@@ -195,6 +207,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 13:41:00",
             "Mode": "CW",
             "Freq": 7024.0,
+            "Band": "40m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRO K",
@@ -206,6 +219,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 13:55:00",
             "Mode": "CW",
             "Freq": 1825.0,
+            "Band": "160m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRO K",
@@ -217,6 +231,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 14:00:00",
             "Mode": "CW",
             "Freq": 3531.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRO K",
@@ -228,6 +243,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
             "TS": "2025-01-19 14:01:00",
             "Mode": "CW",
             "Freq": 3531.0,
+            "Band": "80m",
             "StationPrefix": "LA1TV",
             "SNT": "599",
             "SentNr": "TRO K",
@@ -238,7 +254,6 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
     ]
     app = DummyApp(contacts)
 
-    monkeypatch.setattr(nrrl_fylkestest, "show_mults", lambda _self: 1)
     monkeypatch.setattr(nrrl_fylkestest.Path, "home", lambda: tmp_path)
 
     nrrl_fylkestest.cabrillo(app, "utf-8")
@@ -247,7 +262,7 @@ def test_cabrillo_output_matches_sample(monkeypatch, tmp_path):
     assert len(files) == 1
     output_lines = _normalize_output(files[0].read_text(encoding="utf-8"))
 
-    expected_path = Path(__file__).resolve().parent.parent / "nrrl_fylkestest_cabrillo.log"
+    expected_path = Path(__file__).resolve().parent / "nrrl_fylkestest_cabrillo.log"
     expected_lines = _load_expected(expected_path)
 
     assert output_lines == expected_lines
