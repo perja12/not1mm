@@ -3162,6 +3162,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.other_2.clear()
         self.other_3.clear()
         self.other_4.clear()
+        if self.contest and hasattr(self.contest, "post_clearinputs"):
+            self.contest.post_clearinputs(self)
         self.callsign.setFocus()
         cmd = {}
         cmd["cmd"] = "CALLCHANGED"

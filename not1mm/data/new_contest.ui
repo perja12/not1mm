@@ -448,8 +448,13 @@
       </property>
      </item>
      <item>
-      <property name="text">
+     <property name="text">
        <string>NRRL Fylkestest</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>NRRL Vintertest</string>
       </property>
      </item>
      <item>
